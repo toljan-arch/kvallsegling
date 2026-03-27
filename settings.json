@@ -1,0 +1,41 @@
+{
+  "sv": {
+    "safety": "Kolla väder, ta med flytväst, berätta färdplan. Vi har säkerhetsgenomgång före varje tur.",
+    "first_time": "Vad bör man ha med? Kläder, skor, solskydd, extra tröja. Och nyfikenhet!",
+    "routes": "Från Saltsjöbaden till Baggensfjärden, eller runt Fjäderholmarna. Perfekt för kvällssegling.",
+    "trip1_title": "Klassisk kvällssegling",
+    "trip1_desc": "3–4 timmar i skärgården, med stopp för ett dopp eller picknick. Max 6 personer per båt för trygghet och trivsel.",
+    "trip2_title": "Nybörjartur med mentor",
+    "trip2_desc": "Lär dig grunderna tillsammans med erfarna seglare. Fokus på säkerhet och att våga prova.",
+    "trip3_title": "Matlagningssegling",
+    "trip3_desc": "Vi lagar enkel middag ombord – alla tar med något eller bidrar till gemensam kassa. Matglädje på vattnet!",
+    "video_knots": "https://youtu.be/Vm481Cb7x_k?si=yNgqONG9iz3qm6cz",
+    "video_gybe": "https://youtu.be/Th7cuGu2-7s?si=mr6c6j82hoh_EucJ"
+  },
+  "en": {
+    "safety": "Check weather, wear a life jacket, share your plan. We have a safety briefing before each trip.",
+    "first_time": "What to bring? Clothes, shoes, sun protection, an extra layer. And curiosity!",
+    "routes": "From Saltsjöbaden to Baggensfjärden, or around Fjäderholmarna. Perfect for evening sailing.",
+    "trip1_title": "Classic Evening Sail",
+    "trip1_desc": "3–4 hours in the archipelago, with a stop for a swim or picnic. Max 6 people per boat for safety and comfort.",
+    "trip2_title": "Beginner Trip with Mentor",
+    "trip2_desc": "Learn the basics together with experienced sailors. Focus on safety and daring to try.",
+    "trip3_title": "Cooking Sail",
+    "trip3_desc": "We cook a simple dinner on board – everyone brings something or contributes to a common kitty. Food joy on the water!",
+    "video_knots": "https://www.youtube.com/watch?v=example1",
+    "video_gybe": "https://www.youtube.com/watch?v=example2"
+  },
+  "ru": {
+    "safety": "Проверьте погоду, наденьте спасательный жилет, сообщите маршрут. Перед каждой прогулкой мы проводим инструктаж.",
+    "first_time": "Что взять? Одежду, обувь, защиту от солнца, запасной слой. И любопытство!",
+    "routes": "От Сальтшёбадена до Baggensfjärden или вокруг Fjäderholmarna. Идеально для вечерней прогулки.",
+    "trip1_title": "Классический вечерний выход",
+    "trip1_desc": "3–4 часа в шхерах, с остановкой для купания или пикника. Максимум 6 человек на лодку для безопасности и комфорта.",
+    "trip2_title": "Прогулка для новичков с наставником",
+    "trip2_desc": "Изучите основы вместе с опытными яхтсменами. Фокус на безопасности и смелости попробовать.",
+    "trip3_title": "Кулинарный поход",
+    "trip3_desc": "Готовим простой ужин на борту – каждый приносит что-то или вносит в общую кассу. Радость еды на воде!",
+    "video_knots": "https://www.youtube.com/watch?v=example1",
+    "video_gybe": "https://www.youtube.com/watch?v=example2"
+  }
+}

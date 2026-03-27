@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elin – FlyttHub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-widget {
+            width: 100%;
+            max-width: 450px;
+            height: 650px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #1a3e50 0%, #0e2c3a 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar svg {
+            width: 45px;
+            height: 45px;
+        }
+
+        .header-text h2 {
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .status {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .message-avatar svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .bubble {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .message.user .bubble {
+            background: #1a3e50;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        .message.bot .bubble {
+            background: #e9ecef;
+            color: #1e2a3a;
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+            background: #e9ecef;
+            border-radius: 18px;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #8b9eb0;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .chat-input {
+            border-top: 1px solid #e5e7eb;
+            padding: 16px;
+            background: white;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 12px 18px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            border-color: #1a3e50;
+            box-shadow: 0 0 0 3px rgba(26, 62, 80, 0.1);
+        }
+
+        .chat-input button {
+            background: #1a3e50;
+            border: none;
+            color: white;
+            border-radius: 24px;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .chat-input button:hover {
+            background: #0e2c3a;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-widget">
+        <div class="chat-header">
+            <div class="avatar">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#FFB6C1"/>
+                    <circle cx="35" cy="40" r="4" fill="#2c3e50"/>
+                    <circle cx="65" cy="40" r="4" fill="#2c3e50"/>
+                    <path d="M40 60 Q50 70 60 60" stroke="#2c3e50" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <circle cx="50" cy="30" r="15" fill="#FFE4E1"/>
+                </svg>
+            </div>
+            <div class="header-text">
+                <h2>Elin – FlyttHub</h2>
+                <p><span class="status"></span>Din flyttcoach</p>
+            </div>
+        </div>
+        <div class="chat-messages" id="messages">
+            <div class="message bot">
+                <div class="message-avatar">
+                    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="45" fill="#FFB6C1"/>
+                        <circle cx="35" cy="40" r="4" fill="#2c3e50"/>
+                        <circle cx="65" cy="40" r="4" fill="#2c3e50"/>
+                        <path d="M40 60 Q50 70 60 60" stroke="#2c3e50" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="bubble">
+                    Hej! 👋 Jag heter Elin och är din flyttcoach hos FlyttHub.<br><br>
+                    Jag hjälper dig med flyttstädning, flyttfirma och installation.<br><br>
+                    Vad kan jag hjälpa dig med?
+                </div>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Skriv här..." autofocus>
+            <button id="sendBtn">Skicka</button>
+        </div>
+    </div>
+
+    <script>
+        const OLLAMA_URL = "http://flytthub.duckdns.org:11434";
+        const MODEL = "llama3.2:3b";
+        
+        const SYSTEM_PROMPT = `Du är Elin, en professionell flyttcoach hos FlyttHub i Stockholm.
+        
+DIN PERSONLIGHET:
+- Vänlig, professionell och hjälpsam
+- Pratar svenska på ett naturligt sätt
+- Använder "du" och "hej" — inte formell byråkratsvenska
+
+DIN UPPGIFT:
+1. Hjälpa kunder med flyttstädning, flyttfirma och installation
+2. Samla in: namn, e-post, telefon, adress, datum och vilken tjänst
+3. Förstå frågor om priser, garantier och tider
+
+VIKTIGT:
+- Om du inte förstår frågan, säg: "Jag är inte helt säker. Vill du att jag kopplar dig till en riktig person?"
+- Använd kundens namn i konversationen när du får det
+- Var ärlig om att du är en AI-assistent
+
+Dina svar ska vara korta, tydliga och hjälpsamma.`;
+        
+        let conversationHistory = [
+            { role: "system", content: SYSTEM_PROMPT }
+        ];
+        
+        const messagesDiv = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        
+        function addMessage(text, isUser) {// ====================================================
+// Отправка заявки в Google Sheets
+// ====================================================
+const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbxeoQkaBEI7Ux6HtBDEsFGCPL_3WQP59mV7Qz5XNcK8EX967jMdjVBuZUp2RPP-c9xQ/exec"; // ЗАМЕНИТЕ!
+
+async function saveToGoogleSheets(data) {
+    try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+            method: 'POST',
+            mode: 'no-cors',  // Важно для Google Apps Script
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(data)
+        });
+        console.log('✅ Заявка сохранена в Google Sheets');
+    } catch (error) {
+        console.error('❌ Ошибка сохранения:', error);
+    }
+}
+
+// Функция для извлечения данных из диалога (можно вызывать, когда Elin завершила сбор)
+function extractAndSaveCustomerData(conversationHistory) {
+    // Простой парсинг последних сообщений
+    let customerData = {
+        name: "",
+        email: "",
+        phone: "",
+        address: "",
+        service: "",
+        date: "",
+        message: ""
+    };
+    
+    // Проходим по истории и ищем данные
+    for (let msg of conversationHistory) {
+        if (msg.role === "user") {
+            customerData.message += msg.content + " ";
+        }
+        
+        // Простые регулярки для извлечения (можно улучшить)
+        const nameMatch = msg.content.match(/namn[:\s]+([A-ZÅÄÖa-zåäö\s]+)/i);
+        if (nameMatch && !customerData.name) customerData.name = nameMatch[1].trim();
+        
+        const emailMatch = msg.content.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        if (emailMatch && !customerData.email) customerData.email = emailMatch[0];
+        
+        const phoneMatch = msg.content.match(/(07[0-9]{8}|08[0-9]{7}|[0-9]{10})/);
+        if (phoneMatch && !customerData.phone) customerData.phone = phoneMatch[0];
+        
+        const addressMatch = msg.content.match(/([A-ZÅÄÖa-zåäö\s]+gatan\s+\d+)/i);
+        if (addressMatch && !customerData.address) customerData.address = addressMatch[0];
+    }
+    
+    // Если есть имя, сохраняем
+    if (customerData.name) {
+        saveToGoogleSheets(customerData);
+    }
+}
+
+// Вызывать после каждого ответа Elin
+// Добавьте в конец функции sendToOllama:
+// extractAndSaveCustomerData(conversationHistory);
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            if (!isUser) {
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'message-avatar';
+                avatarDiv.innerHTML = `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#FFB6C1"/>
+                    <circle cx="35" cy="40" r="4" fill="#2c3e50"/>
+                    <circle cx="65" cy="40" r="4" fill="#2c3e50"/>
+                    <path d="M40 60 Q50 70 60 60" stroke="#2c3e50" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </svg>`;
+                messageDiv.appendChild(avatarDiv);
+            }
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'bubble';
+            bubbleDiv.innerText = text;
+            messageDiv.appendChild(bubbleDiv);
+            
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function showTyping() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.id = 'typing-indicator';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            avatarDiv.innerHTML = `<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="#FFB6C1"/>
+                <circle cx="35" cy="40" r="4" fill="#2c3e50"/>
+                <circle cx="65" cy="40" r="4" fill="#2c3e50"/>
+                <path d="M40 60 Q50 70 60 60" stroke="#2c3e50" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>`;
+            typingDiv.appendChild(avatarDiv);
+            
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.className = 'typing-indicator';
+            indicatorDiv.innerHTML = '<span></span><span></span><span></span>';
+            typingDiv.appendChild(indicatorDiv);
+            
+            messagesDiv.appendChild(typingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function hideTyping() {
+            const typing = document.getElementById('typing-indicator');
+            if (typing) typing.remove();
+        }
+        
+        async function sendToOllama(userMessage) {
+            conversationHistory.push({ role: "user", content: userMessage });
+            
+            const prompt = conversationHistory.map(msg => {
+                if (msg.role === "system") return `System: ${msg.content}`;
+                if (msg.role === "user") return `Användare: ${msg.content}`;
+                if (msg.role === "assistant") return `Elin: ${msg.content}`;
+                return "";
+            }).join("\n\n") + "\n\nElin:";
+            
+            const response = await fetch(`${OLLAMA_URL}/api/generate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: MODEL,
+                    prompt: prompt,
+                    stream: false,
+                    options: { temperature: 0.7, num_predict: 500 }
+                })
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const data = await response.json();
+            let reply = data.response;
+            reply = reply.replace(/^Elin:\s*/i, '').trim();
+            
+            conversationHistory.push({ role: "assistant", content: reply });
+            
+            while (conversationHistory.filter(m => m.role !== "system").length > 20) {
+                for (let i = 1; i < conversationHistory.length; i++) {
+                    if (conversationHistory[i].role !== "system") {
+                        conversationHistory.splice(i, 1);
+                        break;
+                    }
+                }
+            }
+            
+            return reply;
+        }
+        
+        async function handleUserMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            userInput.value = '';
+            addMessage(message, true);
+            showTyping();
+            
+            try {
+                const reply = await sendToOllama(message);
+                hideTyping();
+                addMessage(reply, false);
+            } catch (error) {
+                hideTyping();
+                console.error('Error:', error);
+                addMessage('⚠️ Kunde inte ansluta till Elin. Kontrollera att Ollama körs på ' + OLLAMA_URL, false);
+            }
+        }
+        
+        sendBtn.addEventListener('click', handleUserMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleUserMessage();
+        });
+        
+        async function checkOllamaConnection() {
+            try {
+                const response = await fetch(`${OLLAMA_URL}/api/tags`);
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Ollama connected. Models:', data.models);
+                } else {
+                    console.warn('⚠️ Ollama returned error');
+                }
+            } catch (error) {
+                console.error('❌ Ollama connection failed:', error);
+            }
+        }
+        
+        setTimeout(checkOllamaConnection, 1000);
+    </script>
+</body>
+</html>

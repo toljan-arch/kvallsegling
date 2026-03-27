@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Anatoli Jevstratov",
+    "email": "toljan@gmail.com",
+    "date": "2026-03-25",
+    "participants": 1,
+    "status": "pending",
+    "id": 1,
+    "created": "2026-03-24T00:21:46.845197"
+  },
+  {
+    "name": "Anatoli Jevstratov",
+    "email": "toljan@gmail.com",
+    "date": "2026-03-25",
+    "participants": 6,
+    "status": "pending",
+    "id": 2,
+    "created": "2026-03-24T00:23:25.540886"
+  },
+  {
+    "name": "Anatoli Jevstratov",
+    "email": "toljan@gmail.com",
+    "date": "2026-03-25",
+    "participants": 6,
+    "status": "pending",
+    "id": 3,
+    "created": "2026-03-24T00:23:51.944109"
+  },
+  {
+    "name": "Anatoli Jevstratov",
+    "email": "toljan@gmail.com",
+    "date": "2026-03-28",
+    "participants": 1,
+    "status": "pending",
+    "id": 4,
+    "created": "2026-03-24T00:24:15.208207"
+  }
+]

@@ -1,0 +1,25 @@
+<h2>Login</h2>
+
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<script>
+async function login() {
+    const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            username: user.value,
+            password: pass.value
+        })
+    });
+
+    if (res.ok) {
+        window.location = "/admin.html";
+    } else {
+        alert("Wrong login");
+    }
+}
+</script>
