@@ -157,7 +157,7 @@
         <div class="container">
             <div style="font-size: 1.3rem;">⛵ Privat segling</div>
             <p data-i18n="contact_label"></p>
-            <p><a href="mailto:toljan@gmail.com">toljan@gmail.com</a></p>
+            <p><button type="button" id="mailbtn" data-i18n="contact_btn" style="background:none;border:1px solid currentColor;border-radius:999px;padding:8px 20px;color:inherit;font:inherit;cursor:pointer">Mejla oss</button></p>
             <p class="footer-note" data-i18n="footer_note"></p>
         </div>
     </footer>
@@ -187,6 +187,7 @@
                 map_location: "Stockholmsområdet",
                 map_disclaimer: "Kartvisningen är endast vägledande och avser inte någon exakt plats.",
                 contact_label: "Kontakt sker endast i redan etablerade sammanhang. Denna sida är inte avsedd för att ta emot förfrågningar.",
+                contact_btn: "Mejla oss",
                 legal_text: "Denna sida är en privat anteckning och representerar inte någon verksamhet, tjänst eller organisation. Ingen form av erbjudande riktas till allmänheten. Ingen organiserad aktivitet förekommer. Inga transporttjänster tillhandahålls. All eventuell närvaro på vatten sker uteslutande i privat sammanhang mellan enskilda personer utan någon form av arrangör eller ansvarig part. Ingen marknadsföring eller rekrytering sker via denna sida. Ingen ersättning eller ekonomisk överenskommelse regleras via denna sida.",
                 footer_note: "Sidan uppdateras oregelbundet och speglar inte någon pågående aktivitet. Språkversioner finns enbart för tydlighet. Det mesta sker utanför denna sida."
             },
@@ -213,6 +214,7 @@
                 map_location: "Stockholm area",
                 map_disclaimer: "The map view is for guidance only and does not refer to an exact location.",
                 contact_label: "Contact only in already established contexts. This page is not intended to receive inquiries.",
+                contact_btn: "Email us",
                 legal_text: "This page is a private note and does not represent any activity, service, or organisation. No form of offer is directed to the public. No organised activity takes place. No transport services are provided. Any possible presence on the water occurs strictly in a private context between individuals, without any organiser or responsible party. No marketing or recruitment takes place via this site. No compensation or financial arrangement is regulated through this site.",
                 footer_note: "The page is updated irregularly and does not reflect any ongoing activity. Language versions are provided for clarity only. Most matters take place outside this page."
             },
@@ -239,6 +241,7 @@
                 map_location: "Район Стокгольма",
                 map_disclaimer: "Просмотр карты носит ориентировочный характер и не относится к точному местоположению.",
                 contact_label: "Контакт только в уже установленных личных связях. Эта страница не предназначена для приёма запросов.",
+                contact_btn: "Написать нам",
                 legal_text: "Эта страница является частной заметкой и не представляет никакой деятельности, услуги или организации. Никакой формы предложения широкой публике не направляется. Никакой организованной деятельности не осуществляется. Транспортные услуги не предоставляются. Любое возможное пребывание на воде происходит исключительно в частном порядке между отдельными лицами без какого-либо организатора или ответственной стороны. Через данный сайт не осуществляется привлечение или реклама. Никакие компенсации или финансовые договорённости не регулируются через этот сайт.",
                 footer_note: "Страница обновляется нерегулярно и не отражает какой-либо текущей деятельности. Языковые версии приведены только для ясности. Основные события происходят вне этого сайта."
             }
@@ -328,6 +331,12 @@
         }
 
         document.getElementById('loadMoreBtnContainer').addEventListener('click', loadMore);
+
+        // Hidden email — assembled on click (anti-spam protection)
+        document.getElementById('mailbtn').addEventListener('click', function () {
+            var e = 'moc.liamg#najlot'.split('').reverse().join('').replace('#', '@');
+            window.location.href = 'mailto:' + e;
+        });
 
         // Initialization
         changeLanguage('sv');
