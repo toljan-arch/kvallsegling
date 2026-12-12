@@ -60,6 +60,19 @@
         .map-container iframe { width: 100%; height: 100%; border: 0; }
         .invite-block { background: #cde3eb; padding: 60px 0; text-align: center; }
         .invite-block h2 { color: #1e4a6d; }
+        .weather-card { background: white; border-radius: 20px; padding: 25px 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; text-align: center; color: #4a5a6a; }
+        .weather-day { text-align: center; min-width: 92px; padding: 12px 8px; border-radius: 14px; background: #f4f9fb; }
+        .weather-day.today { background: #cde3eb; }
+        .wd-date { font-size: 0.85rem; color: #4a5a6a; font-weight: 700; }
+        .wd-emoji { font-size: 1.9rem; margin: 4px 0; }
+        .wd-temp { font-size: 0.95rem; color: #1e2b3a; }
+        .wd-wind { font-size: 0.8rem; color: #6a7a8a; }
+        .weather-src { text-align: center; font-size: 0.75rem; color: #8a9aaa; margin-top: 12px; }
+        .ai-box { display: flex; gap: 10px; }
+        .ai-box input { flex: 1; min-width: 0; padding: 12px 18px; border-radius: 40px; border: 1px solid #b8ccd8; font: inherit; font-size: 1rem; outline: none; background: white; }
+        .ai-box input:focus { border-color: #1e4a6d; }
+        .ai-answer { background: white; border-radius: 16px; padding: 18px 22px; margin-top: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); font-size: 0.98rem; color: #1e2b3a; white-space: pre-wrap; }
+        .ai-disc { text-align: center; font-size: 0.75rem; color: #8a9aaa; margin-top: 12px; }
         @media (max-width: 700px) {
             .hero h1 { font-size: 2.2rem; }
             .section-title { font-size: 1.8rem; }
@@ -91,6 +104,16 @@
         <div class="container">
             <h1 data-i18n="hero_title">Privat seglingsanteckning</h1>
             <p data-i18n="hero_text">Privat information utan koppling till någon verksamhet eller erbjudande.</p>
+        </div>
+    </section>
+
+    <section id="vader">
+        <div class="container">
+            <h2 class="section-title" data-i18n="weather_title">🌤️ Väder &amp; vind i Stockholm</h2>
+            <div class="weather-card" id="weatherCard">
+                <p data-i18n="weather_loading">Hämtar väderdata...</p>
+            </div>
+            <p class="weather-src" data-i18n="weather_note">Data: Open-Meteo (yr.no + SMHI)</p>
         </div>
     </section>
 
@@ -147,6 +170,20 @@
         </div>
     </section>
 
+    <section id="aiinfo">
+        <div class="container">
+            <h2 class="section-title" data-i18n="ai_title">💬 Fråga AI:n</h2>
+            <div style="max-width: 700px; margin: 0 auto;">
+                <div class="ai-box">
+                    <input type="text" id="aiInput" maxlength="300" data-i18n-ph="ai_placeholder" placeholder="Ställ en fråga om segling och Stockholmsområdet...">
+                    <button type="button" class="btn" id="aiBtn" data-i18n="ai_button">Fråga</button>
+                </div>
+                <div class="ai-answer" id="aiAnswer" style="display: none;"></div>
+                <p class="ai-disc" data-i18n="ai_disclaimer"></p>
+            </div>
+        </div>
+    </section>
+
     <div class="container">
         <div class="legal-note">
             <p data-i18n="legal_text"></p>
@@ -189,7 +226,18 @@
                 contact_label: "Kontakt sker endast i redan etablerade sammanhang. Denna sida är inte avsedd för att ta emot förfrågningar.",
                 contact_btn: "Mejla oss",
                 legal_text: "Denna sida är en privat anteckning och representerar inte någon verksamhet, tjänst eller organisation. Ingen form av erbjudande riktas till allmänheten. Ingen organiserad aktivitet förekommer. Inga transporttjänster tillhandahålls. All eventuell närvaro på vatten sker uteslutande i privat sammanhang mellan enskilda personer utan någon form av arrangör eller ansvarig part. Ingen marknadsföring eller rekrytering sker via denna sida. Ingen ersättning eller ekonomisk överenskommelse regleras via denna sida.",
-                footer_note: "Sidan uppdateras oregelbundet och speglar inte någon pågående aktivitet. Språkversioner finns enbart för tydlighet. Det mesta sker utanför denna sida."
+                footer_note: "Sidan uppdateras oregelbundet och speglar inte någon pågående aktivitet. Språkversioner finns enbart för tydlighet. Det mesta sker utanför denna sida.",
+                weather_title: "🌤️ Väder & vind i Stockholm",
+                weather_loading: "Hämtar väderdata...",
+                weather_err: "Väderdaten kunde inte hämtas just nu.",
+                weather_note: "Data: Open-Meteo (yr.no + SMHI)",
+                today: "I dag",
+                ai_title: "💬 Fråga AI:n",
+                ai_placeholder: "Ställ en fråga om segling och Stockholmsområdet...",
+                ai_button: "Fråga",
+                ai_thinking: "Tänker...",
+                ai_err: "Kunde inte hämta svar. Försök igen.",
+                ai_disclaimer: "Svaret genereras av en lokal AI-modell och kan innehålla fel. Sidan är inte en tjänst och svarar inte på förfrågningar om deltagande."
             },
             en: {
                 logo: "⛵ Private sailing",
@@ -216,7 +264,18 @@
                 contact_label: "Contact only in already established contexts. This page is not intended to receive inquiries.",
                 contact_btn: "Email us",
                 legal_text: "This page is a private note and does not represent any activity, service, or organisation. No form of offer is directed to the public. No organised activity takes place. No transport services are provided. Any possible presence on the water occurs strictly in a private context between individuals, without any organiser or responsible party. No marketing or recruitment takes place via this site. No compensation or financial arrangement is regulated through this site.",
-                footer_note: "The page is updated irregularly and does not reflect any ongoing activity. Language versions are provided for clarity only. Most matters take place outside this page."
+                footer_note: "The page is updated irregularly and does not reflect any ongoing activity. Language versions are provided for clarity only. Most matters take place outside this page.",
+                weather_title: "🌤️ Weather & wind in Stockholm",
+                weather_loading: "Loading weather...",
+                weather_err: "Weather data unavailable right now.",
+                weather_note: "Data: Open-Meteo (yr.no + SMHI)",
+                today: "Today",
+                ai_title: "💬 Ask the AI",
+                ai_placeholder: "Ask a question about sailing and the Stockholm area...",
+                ai_button: "Ask",
+                ai_thinking: "Thinking...",
+                ai_err: "Could not get an answer. Try again.",
+                ai_disclaimer: "The answer is generated by a local AI model and may contain errors. This page is not a service and does not answer inquiries about participation."
             },
             ru: {
                 logo: "⛵ Частное плавание",
@@ -243,7 +302,18 @@
                 contact_label: "Контакт только в уже установленных личных связях. Эта страница не предназначена для приёма запросов.",
                 contact_btn: "Написать нам",
                 legal_text: "Эта страница является частной заметкой и не представляет никакой деятельности, услуги или организации. Никакой формы предложения широкой публике не направляется. Никакой организованной деятельности не осуществляется. Транспортные услуги не предоставляются. Любое возможное пребывание на воде происходит исключительно в частном порядке между отдельными лицами без какого-либо организатора или ответственной стороны. Через данный сайт не осуществляется привлечение или реклама. Никакие компенсации или финансовые договорённости не регулируются через этот сайт.",
-                footer_note: "Страница обновляется нерегулярно и не отражает какой-либо текущей деятельности. Языковые версии приведены только для ясности. Основные события происходят вне этого сайта."
+                footer_note: "Страница обновляется нерегулярно и не отражает какой-либо текущей деятельности. Языковые версии приведены только для ясности. Основные события происходят вне этого сайта.",
+                weather_title: "🌤️ Погода и ветер в Стокгольме",
+                weather_loading: "Загружаем погоду...",
+                weather_err: "Не удалось загрузить данные о погоде.",
+                weather_note: "Данные: Open-Meteo (yr.no + SMHI)",
+                today: "Сегодня",
+                ai_title: "💬 Спросить ИИ",
+                ai_placeholder: "Задайте вопрос о парусном спорте и Стокгольме...",
+                ai_button: "Спросить",
+                ai_thinking: "Думает...",
+                ai_err: "Не удалось получить ответ. Попробуйте ещё раз.",
+                ai_disclaimer: "Ответ генерируется локальной ИИ-моделью и может содержать ошибки. Страница не является услугой и не отвечает на запросы об участии."
             }
         };
 
@@ -262,6 +332,13 @@
                     el.innerHTML = translations[lang][key];
                 }
             });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+            if (weatherData) renderWeather();
         }
 
         async function loadGallery() {
@@ -338,9 +415,68 @@
             window.location.href = 'mailto:' + e;
         });
 
+        // === Weather widget (Open-Meteo, no API key) ===
+        let weatherData = null;
+        function renderWeather() {
+            const card = document.getElementById('weatherCard');
+            if (!weatherData) return;
+            const fmt = new Intl.DateTimeFormat(currentLang, { weekday: 'short' });
+            card.innerHTML = weatherData.map((day, i) => {
+                const d = new Date(day.date + 'T12:00:00');
+                const label = i === 0 ? translations[currentLang].today : fmt.format(d);
+                return '<div class="weather-day' + (i === 0 ? ' today' : '') + '">' +
+                    '<div class="wd-date">' + label + '</div>' +
+                    '<div class="wd-emoji">' + day.emoji + '</div>' +
+                    '<div class="wd-temp">' + Math.round(day.temp_min) + '° / ' + Math.round(day.temp_max) + '°</div>' +
+                    '<div class="wd-wind">' + Math.round(day.wind_speed) + ' m/s</div>' +
+                    '</div>';
+            }).join('');
+        }
+        async function loadWeather() {
+            const card = document.getElementById('weatherCard');
+            try {
+                const res = await fetch('/api/weather?days=6');
+                const data = await res.json();
+                if (!data.success || !data.forecast) throw new Error('bad data');
+                weatherData = data.forecast;
+                renderWeather();
+            } catch (e) {
+                card.innerHTML = '<p>' + (translations[currentLang].weather_err || '...') + '</p>';
+            }
+        }
+
+        // === AI info widget (local model via /api/ai) ===
+        async function askAI() {
+            const input = document.getElementById('aiInput');
+            const btn = document.getElementById('aiBtn');
+            const ans = document.getElementById('aiAnswer');
+            const msg = input.value.trim();
+            if (!msg) return;
+            btn.disabled = true;
+            ans.style.display = 'block';
+            ans.textContent = translations[currentLang].ai_thinking;
+            try {
+                const res = await fetch('/api/ai', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                ans.textContent = data.reply || translations[currentLang].ai_err;
+            } catch (e) {
+                ans.textContent = translations[currentLang].ai_err;
+            }
+            btn.disabled = false;
+        }
+        document.getElementById('aiBtn').addEventListener('click', askAI);
+        document.getElementById('aiInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') askAI();
+        });
+
         // Initialization
         changeLanguage('sv');
         loadGallery();
+        loadWeather();
     </script>
 </body>
 </html>

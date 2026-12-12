@@ -15,12 +15,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # === API Keys ===
-OPENWEATHER_API_KEY = os.getenv('OPENWEATHER_API_KEY')
+# Weather uses Open-Meteo (free, no API key). Optional external AI keys:
 DEEPSEEK_API_KEY = os.getenv('DEEPSEEK_API_KEY')
 GROQ_API_KEY = os.getenv('GROQ_API_KEY')
 
 # === AI Config ===
-AI_PROVIDER = 'deepseek'  # or 'groq'
+# Priority: DeepSeek key -> Groq key -> local LLM (Strata on :8080, no key needed)
+AI_PROVIDER = os.getenv('AI_PROVIDER', 'deepseek')  # or 'groq'
+LOCAL_LLM_BASE = os.getenv('LOCAL_LLM_BASE')
+LOCAL_LLM_MODEL = os.getenv('LOCAL_LLM_MODEL')
 if AI_PROVIDER == 'deepseek' and DEEPSEEK_API_KEY:
     openai.api_key = DEEPSEEK_API_KEY
     openai.api_base = "https://api.deepseek.com/v1"
@@ -29,6 +32,10 @@ elif AI_PROVIDER == 'groq' and GROQ_API_KEY:
     openai.api_key = GROQ_API_KEY
     openai.api_base = "https://api.groq.com/openai/v1"
     MODEL_NAME = "mixtral-8x7b-32768"
+elif LOCAL_LLM_BASE and LOCAL_LLM_MODEL:
+    openai.api_key = "local"
+    openai.api_base = LOCAL_LLM_BASE
+    MODEL_NAME = LOCAL_LLM_MODEL
 else:
     MODEL_NAME = None
 
@@ -52,42 +59,54 @@ def get_images():
                 images.append(f)
     return jsonify({'success': True, 'images': images})
 
+# === Weather: Open-Meteo (no API key, aggregates yr.no + SMHI) ===
+STOCKHOLM_LAT, STOCKHOLM_LON = 59.3293, 18.0686
+WMO_EMOJI = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌧️',55:'🌧️',
+             61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'❄️',73:'❄️',75:'❄️',77:'❄️',
+             80:'🌦️',81:'🌧️',82:'⛈️',85:'❄️',86:'❄️',95:'⛈️',96:'⛈️',99:'⛈️'}
+WMO_SV = {0:'Clart',1:'Nästan clart',2:'Växlat molnigt',3:'Molnigt',45:'Dimma',48:'Rimfrost',
+          51:'Lätt duggregn',53:'Duggregn',55:'Kraftigt duggregn',61:'Lätt regn',63:'Regn',
+          65:'Kraftigt regn',66:'Underkylt regn',67:'Kraftigt underkylt regn',71:'Lätt snö',
+          73:'Snö',75:'Kraftig snö',77:'Snökorn',80:'Regnskurar',81:'Kraftiga regnskurar',
+          82:'Kraftiga skyfall',85:'Snöbyar',86:'Kraftiga snöbyar',95:'Åska',96:'Åska med hagl',
+          99:'Kraftig åska med hagl'}
+WMO_ICON = {0:'01d',1:'01d',2:'02d',3:'03d',45:'50d',48:'50d',51:'09d',53:'09d',55:'09d',
+            61:'10d',63:'10d',65:'10d',66:'13d',67:'13d',71:'13d',73:'13d',75:'13d',77:'13d',
+            80:'09d',81:'09d',82:'09d',85:'13d',86:'13d',95:'11d',96:'11d',99:'11d'}
+
 @app.route('/api/weather', methods=['GET'])
 def weather():
-    if not OPENWEATHER_API_KEY:
-        return jsonify({'success': False, 'error': 'API key missing'}), 500
-    city = request.args.get('city', 'Stockholm,SE')
     days = int(request.args.get('days', 7))
+    days = min(max(days, 1), 10)
     try:
-        geo_url = f"http://api.openweathermap.org/geo/1.0/direct?q={city}&limit=1&appid={OPENWEATHER_API_KEY}"
-        geo_resp = requests.get(geo_url)
-        geo_data = geo_resp.json()
-        if not geo_data:
-            return jsonify({'success': False, 'error': 'City not found'}), 404
-        lat, lon = geo_data[0]['lat'], geo_data[0]['lon']
-        forecast_url = f"https://api.openweathermap.org/data/2.5/forecast?lat={lat}&lon={lon}&appid={OPENWEATHER_API_KEY}&units=metric"
-        fc_resp = requests.get(forecast_url)
-        if fc_resp.status_code != 200:
+        url = 'https://api.open-meteo.com/v1/forecast'
+        params = {
+            'latitude': STOCKHOLM_LAT,
+            'longitude': STOCKHOLM_LON,
+            'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max',
+            'timezone': 'Europe/Stockholm',
+            'forecast_days': days,
+        }
+        resp = requests.get(url, params=params, timeout=15)
+        data = resp.json()
+        d = data.get('daily')
+        if not d or not d.get('time'):
             return jsonify({'success': False, 'error': 'Weather API error'}), 500
-        fc_data = fc_resp.json()
-        daily = {}
-        for item in fc_data.get('list', []):
-            date = item['dt_txt'].split(' ')[0]
-            if date not in daily:
-                daily[date] = {
-                    'date': date,
-                    'temp_min': item['main']['temp_min'],
-                    'temp_max': item['main']['temp_max'],
-                    'weather': item['weather'][0]['main'],
-                    'icon': item['weather'][0]['icon'],
-                    'wind_speed': item['wind']['speed']
-                }
-            else:
-                daily[date]['temp_min'] = min(daily[date]['temp_min'], item['main']['temp_min'])
-                daily[date]['temp_max'] = max(daily[date]['temp_max'], item['main']['temp_max'])
-        forecast = list(daily.values())
-        forecast.sort(key=lambda x: x['date'])
-        return jsonify({'success': True, 'forecast': forecast[:days], 'city': geo_data[0]['name']})
+        forecast = []
+        for i, date in enumerate(d['time']):
+            code = d['weather_code'][i]
+            forecast.append({
+                'date': date,
+                'temp_min': d['temperature_2m_min'][i],
+                'temp_max': d['temperature_2m_max'][i],
+                'weather': WMO_SV.get(code, 'Skiftande'),
+                'weather_code': code,
+                'emoji': WMO_EMOJI.get(code, '🌤️'),
+                'icon': WMO_ICON.get(code, '02d'),
+                'wind_speed': d['wind_speed_10m_max'][i],
+                'precipitation_sum': d['precipitation_sum'][i],
+            })
+        return jsonify({'success': True, 'forecast': forecast, 'city': 'Stockholm'})
     except Exception as e:
         logger.error(f"Weather error: {e}")
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -152,6 +171,6 @@ Svar endast på svenska, engelska eller ryska beroende på frågans språk."""
 if __name__ == '__main__':
     from waitress import serve
     logger.info("=== Privat seglingsanteckning Server Started ===")
-    logger.info(f"OpenWeather API: {'✅' if OPENWEATHER_API_KEY else '❌'}")
-    logger.info(f"AI: {'✅' if MODEL_NAME else '❌'}")
+    logger.info("Weather: Open-Meteo (no key)")
+    logger.info(f"AI: {'✅ ' + MODEL_NAME if MODEL_NAME else '❌'}")
     serve(app, host='0.0.0.0', port=5000)
